@@ -112,6 +112,16 @@ jobs:
     - name: Push etcdisco.net changes
       run: git push origin etccore
 
+    # classic.etcdisco.net and mordor.etcdisco.net are zones of their own in Route 53
+    - name: Deploy to etcdisco.net DNS (Route 53)
+      env:
+        AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID_ETCDISCO }}
+        AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY_ETCDISCO }}
+      run: |
+        for tree in {all,les,snap}.{classic,mordor}.etcdisco.net; do
+          devp2p dns to-route53 "$tree"
+        done
+
     - name: Deploy GitHub Pages
       if: always()
       env:
